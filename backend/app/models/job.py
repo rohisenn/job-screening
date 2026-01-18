@@ -1,5 +1,5 @@
-from sqlalchemy import Column, Integer, String, Text, DateTime
-from sqlalchemy.sql import func
+from sqlalchemy import Column, Integer, String, Text
+from sqlalchemy.dialects.postgresql import ARRAY
 from app.database import Base
 
 class Job(Base):
@@ -7,5 +7,13 @@ class Job(Base):
 
     id = Column(Integer, primary_key=True, index=True)
     title = Column(String, nullable=False)
-    description = Column(Text)
-    created_at = Column(DateTime, server_default=func.now())
+    description = Column(Text, nullable=False)
+
+    department = Column(String)
+    location = Column(String)
+    employment_type = Column(String)
+    experience_required = Column(Integer)
+
+    responsibilities = Column(ARRAY(String))
+    required_skills = Column(ARRAY(String))
+    preferred_skills = Column(ARRAY(String))

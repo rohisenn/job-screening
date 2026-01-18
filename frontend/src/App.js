@@ -20,6 +20,8 @@ function App() {
           <Route path="/resume-upload" element={<><Navigation /><ResumeUploadPage /></>} />
           <Route path="/screening-results" element={<><Navigation /><ScreeningResultsPage /></>} />
           <Route path="/candidate-insights" element={<><Navigation /><CandidateInsightsPage /></>} />
+          <Route path="/candidate-insights/:candidateId" element={<><Navigation /><CandidateInsightsPage /></>} />
+          <Route path="/candidates/:candidateId" element={<CandidateInsightsPage />} />
           <Route path="/admin-settings" element={<><Navigation /><AdminSettingsPage /></>} />
         </Routes>
       </div>

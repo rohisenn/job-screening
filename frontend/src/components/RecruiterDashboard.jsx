@@ -32,8 +32,8 @@ export default function RecruiterDashboard() {
           candidatesAPI.list()
         ]);
 
-        const jobs = jobsRes.data;
-        const candidates = candRes.data;
+        const jobs = jobsRes.data || [];
+        const candidates = candRes.data || [];
 
         setJobs(jobs);
         setCandidates(candidates);
@@ -74,9 +74,9 @@ export default function RecruiterDashboard() {
   }
 
   const candidatesByJob = jobId =>
-    candidates.filter(c => c.job_id === jobId);
+    (candidates || []).filter(c => c.job_id === jobId);
 
-  const topCandidates = [...candidates]
+  const topCandidates = [...(candidates || [])]
     .filter(c => c.score !== null)
     .sort((a, b) => b.score - a.score)
     .slice(0, 3);
@@ -110,7 +110,7 @@ export default function RecruiterDashboard() {
               </Link>
             </div>
 
-            {jobs.slice(0, 4).map(job => {
+            {(jobs || []).slice(0, 4).map(job => {
               const jobCandidates = candidatesByJob(job.id);
               const screened = jobCandidates.filter(c => c.score !== null);
 
@@ -157,7 +157,7 @@ export default function RecruiterDashboard() {
               <Star className="text-amber-500" /> Top Matches
             </h3>
 
-            {topCandidates.map(c => (
+            {(topCandidates || []).map(c => (
               <Link
                 key={c.id}
                 to={`/candidate-insights/${c.id}`}

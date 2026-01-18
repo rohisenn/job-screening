@@ -5,8 +5,10 @@ class Candidate(Base):
     __tablename__ = "candidates"
 
     id = Column(Integer, primary_key=True, index=True)
-    name = Column(String)
-    email = Column(String)
+    name = Column(String, nullable=False)
+    email = Column(String, nullable=False)
+    job_id = Column(Integer, ForeignKey("jobs.id"), nullable=False)
+
+    resume_path = Column(String, nullable=False)
     resume_text = Column(Text)
-    job_id = Column(Integer, ForeignKey("jobs.id"))
-    score = Column(Integer, default=0)
+    score = Column(Integer)

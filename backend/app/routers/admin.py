@@ -12,16 +12,38 @@ def get_db():
     finally:
         db.close()
 
-@router.post("/settings")
-def save_settings(data: schemas.AdminSettingsIn, db: Session = Depends(get_db)):
-    settings = models.AdminSettings(**data.dict())
-    db.add(settings)
-    db.commit()
-    return {"status": "saved"}
 
-@router.get("/settings", response_model=schemas.AdminSettingsOut)
+@router.get("/settings")
 def get_settings(db: Session = Depends(get_db)):
-    settings = db.query(models.AdminSettings).order_by(models.AdminSettings.id.desc()).first()
+    settings = db.query(models.AdminSettings).first()
+
+    # ✅ DO NOT CRASH IF EMPTY
     if not settings:
-        return models.AdminSettings(skill_weight=40, experience_weight=30, keyword_weight=30)
-    return settings
+        return {
+            "auto_scoring": True,
+            "min_score": 60
+        }
+
+    return {
+        "auto_scoring": settings.auto_scoring,
+        "min_score": settings.min_score
+    }
+
+
+@router.post("/settings")
+def save_settings(data: dict, db: Session = Depends(get_db)):
+    settings = db.query(models.AdminSettings).first()
+
+    if not settings:
+        settings = models.AdminSettings(
+            auto_scoring=data.get("auto_scoring", True),
+            min_score=data.get("min_score", 60)
+        )
+        db.add(settings)
+    else:
+        settings.auto_scoring = data.get("auto_scoring", settings.auto_scoring)
+        settings.min_score = data.get("min_score", settings.min_score)
+
+    db.commit()
+
+    return {"message": "Settings saved"}

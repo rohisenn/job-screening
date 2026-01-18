@@ -1,208 +1,200 @@
 import React, { useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
-import {
-  ArrowLeft,
-  CheckCircle,
-  AlertCircle,
-  Download,
-  Mail,
-  TrendingUp,
-  Award,
-  Target,
-  Zap
-} from "lucide-react";
-
-const API_BASE = "http://127.0.0.1:8000";
+import { ArrowLeft, Mail, TrendingUp, Award, Target, Zap } from "lucide-react";
+import { candidatesAPI } from "../services/api";
 
 export default function CandidateInsightsPage() {
   const { candidateId } = useParams();
   const navigate = useNavigate();
-
   const [candidate, setCandidate] = useState(null);
+  const [candidates, setCandidates] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
 
-  /* =======================
-     FETCH CANDIDATE
-     ======================= */
   useEffect(() => {
-    fetch(`${API_BASE}/candidates/${candidateId}`)
-      .then(res => {
-        if (!res.ok) throw new Error("Candidate not found");
-        return res.json();
-      })
-      .then(data => {
-        setCandidate(data);
+    const loadData = async () => {
+      try {
+        if (candidateId) {
+          const response = await candidatesAPI.get(candidateId);
+          setCandidate(response.data);
+        } else {
+          const response = await candidatesAPI.list();
+          setCandidates(response.data || []);
+        }
+      } catch (error) {
+        console.error('Error loading data:', error);
+      } finally {
         setLoading(false);
-      })
-      .catch(err => {
-        setError(err.message);
-        setLoading(false);
-      });
+      }
+    };
+
+    loadData();
   }, [candidateId]);
 
   if (loading) {
     return (
-      <div className="p-12 text-center text-lg font-semibold">
-        Loading candidate insights…
+      <div className="min-h-screen flex items-center justify-center">
+        <div className="animate-spin h-10 w-10 border-b-2 border-teal-600 rounded-full" />
       </div>
     );
   }
 
-  if (error) {
+  // Show all candidates if no specific ID
+  if (!candidateId) {
     return (
-      <div className="p-12 text-center text-red-600 font-semibold">
-        {error}
+      <div className="min-h-screen bg-gradient-to-br from-emerald-50 via-teal-50 to-cyan-50">
+        <main className="max-w-6xl mx-auto px-6 py-8">
+          <h1 className="text-3xl font-bold text-slate-900 mb-8">All Candidates</h1>
+          
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {candidates.map(c => (
+              <div
+                key={c.id}
+                onClick={() => navigate(`/candidate-insights/${c.id}`)}
+                className="bg-white rounded-xl p-6 border border-teal-100 hover:shadow-lg cursor-pointer transition-all"
+              >
+                <div className="flex items-center gap-4 mb-4">
+                  <div className="w-12 h-12 bg-gradient-to-br from-emerald-400 to-teal-500 rounded-lg flex items-center justify-center text-white font-bold">
+                    {c.name ? c.name.split(' ').map(n => n[0]).join('') : '?'}
+                  </div>
+                  <div>
+                    <h3 className="font-semibold text-slate-900">{c.name}</h3>
+                    <p className="text-sm text-slate-500">{c.email}</p>
+                  </div>
+                </div>
+                <div className="flex justify-between items-center">
+                  <span className="text-sm text-slate-500">Match Score</span>
+                  <span className="text-2xl font-bold text-teal-600">{c.score || 0}%</span>
+                </div>
+              </div>
+            ))}
+          </div>
+        </main>
       </div>
     );
   }
 
-  /* =======================
-     DERIVED DATA
-     ======================= */
-  const initials = candidate.name
-    .split(" ")
-    .map(n => n[0])
-    .join("");
-
-  const scoreBreakdown = {
-    skillMatch: Math.round(candidate.score * 0.5),
-    experienceMatch: Math.round(candidate.score * 0.3),
-    keywordMatch: Math.round(candidate.score * 0.2)
-  };
-
-  /* =======================
-     UI
-     ======================= */
-  return (
-    <div className="min-h-screen bg-gradient-to-br from-emerald-50 via-teal-50 to-cyan-50">
-      {/* Header */}
-      <header className="bg-white border-b sticky top-0 z-50">
-        <div className="max-w-6xl mx-auto px-6 py-4 flex justify-between items-center">
-          <div className="flex items-center gap-4">
-            <button
-              onClick={() => navigate(-1)}
-              className="w-10 h-10 bg-teal-100 rounded-lg flex items-center justify-center"
-            >
-              <ArrowLeft className="w-5 h-5 text-teal-700" />
-            </button>
-            <div>
-              <h1 className="text-xl font-bold">Candidate Insights</h1>
-              <p className="text-xs text-slate-500">
-                Screening analysis
-              </p>
-            </div>
-          </div>
-          <button className="flex items-center gap-2 px-4 py-2 bg-teal-600 text-white rounded-lg">
-            <Mail className="w-4 h-4" />
-            Contact
+  // Show specific candidate
+  if (!candidate) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <div className="text-center">
+          <h2 className="text-2xl font-bold text-slate-900 mb-2">Candidate Not Found</h2>
+          <button
+            onClick={() => navigate('/candidate-insights')}
+            className="px-4 py-2 bg-teal-600 text-white rounded-lg"
+          >
+            Back to All Candidates
           </button>
         </div>
-      </header>
+      </div>
+    );
+  }
 
+  const initials = candidate.name
+    ? candidate.name.split(' ').map(n => n[0]).join('')
+    : '?';
+
+  const score = candidate.score || 0;
+
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-emerald-50 via-teal-50 to-cyan-50">
       <main className="max-w-6xl mx-auto px-6 py-8">
-        {/* Candidate Header */}
-        <div className="bg-white rounded-2xl shadow-xl p-8 mb-8">
-          <div className="flex justify-between items-start">
+        <button
+          onClick={() => navigate('/candidate-insights')}
+          className="flex items-center gap-2 px-4 py-2 text-teal-600 hover:bg-teal-100 rounded-lg mb-6"
+        >
+          <ArrowLeft className="w-4 h-4" /> Back to All Candidates
+        </button>
+
+        <div className="bg-white rounded-2xl shadow-lg p-8 mb-8 border border-teal-100">
+          <div className="flex justify-between items-start mb-6">
             <div className="flex gap-6">
               <div className="w-24 h-24 bg-gradient-to-br from-emerald-400 to-teal-500 rounded-2xl flex items-center justify-center text-white text-3xl font-bold">
                 {initials}
               </div>
               <div>
-                <h2 className="text-3xl font-bold">{candidate.name}</h2>
-                <p className="text-slate-600">{candidate.email}</p>
+                <h2 className="text-3xl font-bold text-slate-900">
+                  {candidate.name}
+                </h2>
+                <p className="text-slate-600 flex items-center gap-2">
+                  <Mail className="w-4 h-4" /> {candidate.email}
+                </p>
+                <p className="text-sm text-slate-500 mt-2">
+                  Job ID: {candidate.job_id}
+                </p>
               </div>
             </div>
 
             <div className="text-center">
-              <div className="w-28 h-28 bg-gradient-to-br from-emerald-500 to-teal-500 rounded-xl flex items-center justify-center text-white">
+              <div className="w-24 h-24 bg-gradient-to-br from-emerald-500 to-teal-500 rounded-xl flex items-center justify-center text-white">
                 <div>
-                  <div className="text-4xl font-bold">{candidate.score}%</div>
-                  <div className="text-sm">Match</div>
+                  <div className="text-3xl font-bold">{score}%</div>
+                  <div className="text-xs">Match</div>
                 </div>
               </div>
             </div>
           </div>
 
-          {/* Score Breakdown */}
-          <div className="grid grid-cols-3 gap-6 mt-8">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             <ScoreCard
-              icon={<Target />}
+              icon={<Target className="w-6 h-6" />}
               label="Skill Match"
-              value={scoreBreakdown.skillMatch}
+              value={Math.round(score * 0.5)}
               color="blue"
             />
             <ScoreCard
-              icon={<Award />}
+              icon={<Award className="w-6 h-6" />}
               label="Experience"
-              value={scoreBreakdown.experienceMatch}
+              value={Math.round(score * 0.3)}
               color="emerald"
             />
             <ScoreCard
-              icon={<Zap />}
+              icon={<Zap className="w-6 h-6" />}
               label="Keywords"
-              value={scoreBreakdown.keywordMatch}
+              value={Math.round(score * 0.2)}
               color="purple"
             />
           </div>
         </div>
 
-        {/* Resume Text Preview */}
-        <div className="bg-white rounded-2xl shadow-xl p-8 mb-8">
+        <div className="bg-white rounded-2xl shadow-lg p-8 border border-teal-100">
           <h3 className="text-2xl font-bold mb-4 flex items-center gap-2">
-            <TrendingUp /> Resume Summary
+            <TrendingUp className="text-teal-600" /> Resume Summary
           </h3>
-          <p className="text-slate-700 leading-relaxed whitespace-pre-line">
-            {candidate.resume_text?.slice(0, 1200)}…
-          </p>
-        </div>
-
-        {/* Recommendation */}
-        <div className="bg-gradient-to-r from-emerald-500 to-teal-500 text-white rounded-2xl p-8">
-          <h3 className="text-2xl font-bold mb-3">AI Recommendation</h3>
-          <p className="text-lg mb-6">
-            {candidate.score >= 75
-              ? "Strongly recommended for interview based on profile match."
-              : "May require further review before proceeding."}
-          </p>
-          <div className="flex gap-4">
-            <button className="px-6 py-3 bg-white text-emerald-600 rounded-xl font-bold">
-              Schedule Interview
-            </button>
-            <button className="px-6 py-3 border-2 border-white rounded-xl font-bold">
-              Shortlist
-            </button>
+          <div className="bg-slate-50 rounded-lg p-4">
+            <p className="text-slate-700 leading-relaxed">
+              {candidate.resume_text || 'Resume text will be processed and displayed here.'}
+            </p>
           </div>
+          
+          {candidate.resume_path && (
+            <div className="mt-4">
+              <p className="text-sm text-slate-500">
+                Resume file: {candidate.resume_path}
+              </p>
+            </div>
+          )}
         </div>
       </main>
-
-      <style jsx>{`
-        @import url("https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap");
-        * {
-          font-family: "Outfit", sans-serif;
-        }
-      `}</style>
     </div>
   );
 }
 
-/* =======================
-   SMALL COMPONENTS
-   ======================= */
-
 function ScoreCard({ icon, label, value, color }) {
   const colors = {
-    blue: "text-blue-600",
-    emerald: "text-emerald-600",
-    purple: "text-purple-600"
+    blue: 'text-blue-600',
+    emerald: 'text-emerald-600',
+    purple: 'text-purple-600'
   };
 
   return (
     <div className="bg-slate-50 rounded-xl p-6 text-center">
-      <div className={`w-12 h-12 mx-auto mb-3 flex items-center justify-center ${colors[color]}`}>
+      <div className={`w-12 h-12 mx-auto mb-3 ${colors[color]} flex items-center justify-center`}>
         {icon}
       </div>
-      <div className={`text-3xl font-bold ${colors[color]}`}>{value}%</div>
+      <div className={`text-3xl font-bold ${colors[color]}`}>
+        {value}%
+      </div>
       <div className="text-sm text-slate-600">{label}</div>
     </div>
   );

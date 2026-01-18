@@ -11,9 +11,7 @@ export const jobsAPI = {
 
 export const candidatesAPI = {
   upload: (formData) =>
-    api.post("/candidates/upload", formData, {
-      headers: { "Content-Type": "multipart/form-data" },
-    }),
+    api.post("/candidates/upload", formData), // ❌ NO HEADERS
   list: () => api.get("/candidates/"),
   get: (id) => api.get(`/candidates/${id}`),
 };

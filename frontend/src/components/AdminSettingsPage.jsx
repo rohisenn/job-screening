@@ -114,39 +114,30 @@ export default function AdminSettingsPage() {
      ======================= */
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-50 via-zinc-50 to-neutral-50">
-      <header className="bg-white border-b border-slate-200 sticky top-0 z-50 shadow-sm">
-        <div className="max-w-7xl mx-auto px-6 py-4 flex items-center gap-3">
-          <div className="w-10 h-10 bg-slate-900 rounded-xl flex items-center justify-center">
-            <Settings className="w-5 h-5 text-white" />
-          </div>
-          <div>
-            <h1 className="text-xl font-bold">Admin Settings</h1>
-            <p className="text-xs text-slate-500">
-              Configure AI screening parameters
-            </p>
-          </div>
-        </div>
-      </header>
-
       <main className="max-w-7xl mx-auto px-6 py-8">
+        <div className="mb-8">
+          <h1 className="text-3xl font-bold mb-2">Admin Settings</h1>
+          <p className="text-slate-600">Configure AI scoring parameters and system settings</p>
+        </div>
+
         {/* Stats */}
-        <div className="grid grid-cols-1 md:grid-cols-5 gap-6 mb-8">
-          <Stat icon={<BarChart3 />} label="Jobs" value={usageStats.totalJobs} />
-          <Stat icon={<Users />} label="Candidates" value={usageStats.totalCandidates} />
-          <Stat icon={<Shield />} label="Screened" value={usageStats.screenedThisMonth} />
-          <Stat icon={<RefreshCw />} label="Avg Time" value={usageStats.avgProcessingTime} />
-          <Stat icon={<Database />} label="Uptime" value={usageStats.systemUptime} />
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-6 mb-8">
+          <Stat icon={<BarChart3 className="w-5 h-5" />} label="Total Jobs" value={usageStats.totalJobs} />
+          <Stat icon={<Users className="w-5 h-5" />} label="Candidates" value={usageStats.totalCandidates} />
+          <Stat icon={<Shield className="w-5 h-5" />} label="Screened" value={usageStats.screenedThisMonth} />
+          <Stat icon={<RefreshCw className="w-5 h-5" />} label="Avg Time" value={usageStats.avgProcessingTime} />
+          <Stat icon={<Database className="w-5 h-5" />} label="Uptime" value={usageStats.systemUptime} />
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
           {/* Scoring */}
-          <div className="lg:col-span-2 bg-white rounded-2xl shadow-xl p-8">
-            <div className="flex justify-between mb-6">
+          <div className="lg:col-span-2 bg-white rounded-2xl shadow-lg p-8 border border-slate-200">
+            <div className="flex justify-between items-center mb-8">
               <h2 className="text-2xl font-bold flex items-center gap-2">
-                <Sliders /> Scoring Weights
+                <Sliders className="w-6 h-6" /> Scoring Weights
               </h2>
               <span
-                className={`px-4 py-2 rounded-lg font-bold ${
+                className={`px-4 py-2 rounded-lg font-bold text-sm ${
                   totalWeight === 100
                     ? "bg-emerald-100 text-emerald-700"
                     : "bg-red-100 text-red-700"
@@ -159,19 +150,16 @@ export default function AdminSettingsPage() {
             <WeightSlider
               label="Skill Match"
               value={scoringWeights.skillMatch}
-              color="indigo"
               onChange={v => handleWeightChange("skillMatch", v)}
             />
             <WeightSlider
               label="Experience Match"
               value={scoringWeights.experienceMatch}
-              color="purple"
               onChange={v => handleWeightChange("experienceMatch", v)}
             />
             <WeightSlider
               label="Keyword Match"
               value={scoringWeights.keywordMatch}
-              color="blue"
               onChange={v => handleWeightChange("keywordMatch", v)}
             />
 
@@ -179,14 +167,14 @@ export default function AdminSettingsPage() {
               <button
                 onClick={handleSaveWeights}
                 disabled={totalWeight !== 100}
-                className="flex-1 bg-indigo-600 text-white py-3 rounded-xl font-bold disabled:opacity-40"
+                className="flex-1 bg-indigo-600 text-white py-3 rounded-xl font-bold hover:bg-indigo-700 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
               >
-                <Save className="inline w-5 h-5 mr-2" />
+                <Save className="w-4 h-4" />
                 Save Weights
               </button>
               <button
                 onClick={handleResetWeights}
-                className="px-6 py-3 border rounded-xl font-semibold"
+                className="px-6 py-3 border-2 border-slate-300 text-slate-700 rounded-xl font-semibold hover:bg-slate-50"
               >
                 Reset
               </button>
@@ -194,25 +182,61 @@ export default function AdminSettingsPage() {
           </div>
 
           {/* Sidebar */}
-          <div className="bg-white rounded-2xl shadow-xl p-8">
-            <h2 className="text-xl font-bold mb-6">System Settings</h2>
+          <div className="bg-white rounded-2xl shadow-lg p-8 border border-slate-200">
+            <h2 className="text-xl font-bold mb-6 flex items-center gap-2">
+              <Bell className="w-5 h-5" /> System Settings
+            </h2>
 
-            <Toggle
-              label="Auto Screening"
-              value={systemSettings.autoScreening}
-              onChange={v => setSystemSettings({ ...systemSettings, autoScreening: v })}
-            />
-            <Toggle
-              label="Email Notifications"
-              value={systemSettings.emailNotifications}
-              onChange={v =>
-                setSystemSettings({ ...systemSettings, emailNotifications: v })
-              }
-            />
+            <div className="space-y-4">
+              <Toggle
+                label="Auto Screening"
+                value={systemSettings.autoScreening}
+                onChange={v => setSystemSettings({ ...systemSettings, autoScreening: v })}
+              />
+              <Toggle
+                label="Email Notifications"
+                value={systemSettings.emailNotifications}
+                onChange={v =>
+                  setSystemSettings({ ...systemSettings, emailNotifications: v })
+                }
+              />
+              <div>
+                <label className="block font-semibold mb-2">Min Match Score</label>
+                <input
+                  type="number"
+                  value={systemSettings.minMatchScore}
+                  onChange={e => setSystemSettings({ ...systemSettings, minMatchScore: Number(e.target.value) })}
+                  className="w-full border border-slate-300 p-2 rounded-lg"
+                  min="0"
+                  max="100"
+                />
+              </div>
+            </div>
 
-            <button className="w-full mt-6 bg-blue-600 text-white py-3 rounded-xl font-bold">
-              Save System Settings
+            <button className="w-full mt-6 bg-blue-600 text-white py-3 rounded-xl font-bold hover:bg-blue-700">
+              Save Settings
             </button>
+          </div>
+        </div>
+
+        {/* Skill Taxonomy */}
+        <div className="mt-8 bg-white rounded-2xl shadow-lg p-8 border border-slate-200">
+          <h2 className="text-2xl font-bold mb-6 flex items-center gap-2">
+            <Users className="w-6 h-6" /> Skill Taxonomy
+          </h2>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            {skillTaxonomy.map(skill => (
+              <div key={skill.id} className="p-4 border border-slate-200 rounded-lg hover:border-slate-300">
+                <div className="flex justify-between items-start mb-2">
+                  <h3 className="font-semibold text-slate-900">{skill.name}</h3>
+                  <span className="px-2 py-1 bg-slate-100 text-xs rounded text-slate-700">{skill.category}</span>
+                </div>
+                <p className="text-xs text-slate-600 mb-2">Weight: {skill.weight}</p>
+                {skill.aliases.length > 0 && (
+                  <p className="text-xs text-slate-500">Aliases: {skill.aliases.join(", ")}</p>
+                )}
+              </div>
+            ))}
           </div>
         </div>
       </main>

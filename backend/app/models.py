@@ -5,17 +5,18 @@ from app.database import Base
 class Job(Base):
     __tablename__ = "jobs"
 
-    id = Column(Integer, primary_key=True)
+    id = Column(Integer, primary_key=True, index=True)
     title = Column(String, nullable=False)
-    description = Column(Text)
-    department = Column(String)
-    location = Column(String)
-    employment_type = Column(String)
-    experience_required = Column(Integer)
-    responsibilities = Column(JSON)
-    required_skills = Column(JSON)
-    preferred_skills = Column(JSON)
-    created_at = Column(DateTime, server_default=func.now())
+    description = Column(Text, nullable=False)
+
+    department = Column(String, nullable=True)
+    location = Column(String, nullable=True)
+    employment_type = Column(String, nullable=True)
+    experience_required = Column(Integer, nullable=True)
+
+    responsibilities = Column(JSON, nullable=True)
+    required_skills = Column(JSON, nullable=True)
+    preferred_skills = Column(JSON, nullable=True)
 
 class Candidate(Base):
     __tablename__ = "candidates"
